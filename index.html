@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Asesmen SDN 1 Gondang</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #0284c7;
+            --secondary-blue: #93c5fd;
+            --accent-green: #10b981;
+            --bg-gray: #f3f4f6;
+        }
+
+        body {
+            background-color: var(--bg-gray);
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            max-height: 850px;
+            background-color: #e5e7eb;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            position: relative;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 640px) {
+            .app-container {
+                height: 90vh;
+                border-radius: 24px;
+            }
+        }
+
+        .font-sahabat {
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 0.1em;
+            background: linear-gradient(to bottom, #1e293b, #334155);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(1px 1px 0px rgba(255,255,255,0.3));
+        }
+
+        .login-card {
+            background-color: var(--secondary-blue);
+            border-radius: 20px;
+            padding: 40px 24px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-masuk {
+            background-color: var(--accent-green);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-masuk:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-nav {
+            background-color: var(--primary-blue);
+            border-radius: 12px;
+            color: white;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .option-item {
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .selected-option {
+            background-color: #dbeafe !important;
+            border-color: #3b82f6 !important;
+            transform: translateX(8px);
+        }
+
+        #loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(4px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            color: white;
+        }
+
+        .input-field {
+            background-color: var(--primary-blue);
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            padding: 14px;
+            border-radius: 12px;
+            width: 100%;
+            border: 2px solid transparent;
+            outline: none;
+        }
+
+        .input-field::placeholder { color: rgba(255,255,255,0.7); }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container p-6" id="app">
+    <!-- Overlay Loading saat Kirim Data -->
+    <div id="loading-overlay">
+        <div class="animate-spin rounded-full h-14 w-14 border-4 border-blue-400 border-t-transparent mb-4"></div>
+        <p class="font-bold text-lg">Mengirim Jawaban...</p>
+    </div>
+
+    <!-- Screen 1: Login Siswa -->
+    <div id="login-screen" class="flex flex-col items-center">
+        <div class="mt-8 mb-6">
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiUAgnz3M-C0b4aP4NCccOVpRTBjimetBgZhyphenhyphenkGcMIcG3YY7RhacnjOZFFonylLQGbQ0LQHR7n4cOk7XN8mDb9YmRrXgJi5q7yZCEEKpQ4CYuB9WaZLCNw35_qVPvcRTizOMvZXsYVqmAOSfxDv9bUmpB9z_-2G3ecR_C1CONgsQ5-5U5NA2B9rpU4zfJnZ/w200-h200/sdn%20gng%201.png" alt="Logo SDN 1 Gondang" class="w-28 h-28 object-contain">
+        </div>
+
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 leading-tight uppercase">Selamat Datang</h1>
+            <h2 class="text-5xl font-black mb-2 font-sahabat uppercase">Sahabat</h2>
+            <p class="text-[11px] text-gray-600 font-medium tracking-widest uppercase">
+                Sistem Asesmen Hasil Amanah Berprestasi Akurat & Terpercaya
+            </p>
+        </div>
+
+        <div class="w-full login-card">
+            <div class="space-y-4">
+                <input type="text" id="name" placeholder="NAMA LENGKAP" class="input-field uppercase">
+                <input type="number" id="absen" placeholder="NOMOR ABSEN" class="input-field">
+                <button onclick="startExam()" class="w-full py-4 mt-4 rounded-xl btn-masuk text-white font-bold text-lg shadow-lg uppercase">
+                    Mulai Ujian
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 2: Area Ujian -->
+    <div id="exam-screen" class="hidden flex flex-col h-full">
+        <div class="w-full bg-gray-300 rounded-full h-2 mb-6">
+            <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="flex justify-between items-center mb-6">
+            <span class="bg-blue-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase">
+                Soal <span id="current-number">1</span> / <span id="total-questions">0</span>
+            </span>
+            <span id="timer" class="text-gray-700 font-mono font-bold text-sm bg-white px-3 py-1 rounded-lg shadow-sm">00:00</span>
+        </div>
+        
+        <div class="flex-grow">
+            <div class="bg-white rounded-2xl p-6 shadow-sm mb-6 border-b-4 border-blue-200">
+                <p id="question-text" class="text-lg font-bold text-gray-800 leading-snug">Memuat soal...</p>
+            </div>
+            <div id="options-container" class="space-y-3"></div>
+        </div>
+
+        <div class="flex justify-between items-center mt-8 pb-6 gap-4">
+            <button onclick="prevQuestion()" id="prev-btn" class="btn-nav flex-1 opacity-50" disabled>Sebelumnya</button>
+            <button onclick="handleNext()" class="btn-nav flex-1" id="next-btn">Selanjutnya</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi Selesai -->
+<div id="confirm-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="text-xl font-bold mb-2">Selesai Ujian?</h3>
+        <p class="text-gray-600 mb-6">Kirim jawaban sekarang untuk melihat hasil.</p>
+        <div class="flex gap-3">
+            <button onclick="hideConfirm()" class="flex-1 py-3 border-2 border-gray-200 rounded-xl font-bold text-gray-500">Batal</button>
+            <button onclick="finishExam()" class="flex-1 py-3 bg-green-500 text-white rounded-xl font-bold shadow-lg">Kirim</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /**
+     * URL Web App Google Apps Script Anda sudah terpasang.
+     */
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbz1sq6Ks2rC3lIdcA3i9TRLPebUdny0st73zmcZXI7HVVSZ63hxJWsz3_rVOH3L0gdO/exec'; 
+
+    // Daftar Soal Ujian
+const questions = [
+  { 
+    id: 1, 
+    text: "Surah Al-Falaq terdiri dari .... ayat.", 
+    options: [{id:'A', text:'4'}, {id:'B', text:'5'}, {id:'C', text:'6'}, {id:'D', text:'7'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 2, 
+    text: "Al-Falaq artinya ....", 
+    options: [{id:'A', text:'Waktu Subuh'}, {id:'B', text:'Waktu Ashar'}, {id:'C', text:'Waktu Maghrib'}, {id:'D', text:'Matahari Terbit'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 3, 
+    text: "Dalam Surah Al-Falaq, kita memohon perlindungan kepada Allah dari kejahatan ....", 
+    options: [{id:'A', text:'Hewan ternak'}, {id:'B', text:'Makhluk-Nya'}, {id:'C', text:'Orang baik'}, {id:'D', text:'Malaikat'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 4, 
+    text: "Surah Al-Falaq diturunkan di kota ....", 
+    options: [{id:'A', text:'Makkah'}, {id:'B', text:'Madinah'}, {id:'C', text:'Mesir'}, {id:'D', text:'Palestina'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 5, 
+    text: "Lanjutan ayat: 'Qul a'udzu birabbil ....'", 
+    options: [{id:'A', text:'falaq'}, {id:'B', text:'alaq'}, {id:'C', text:'ghasyiq'}, {id:'D', text:'naas'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 6, 
+    text: "Surah Al-Kausar terdiri dari .... ayat.", 
+    options: [{id:'A', text:'3'}, {id:'B', text:'4'}, {id:'C', text:'5'}, {id:'D', text:'6'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 7, 
+    text: "Al-Kausar artinya ....", 
+    options: [{id:'A', text:'Pertolongan'}, {id:'B', text:'Pembukaan'}, {id:'C', text:'Nikmat yang banyak'}, {id:'D', text:'Kemenangan'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 8, 
+    text: "Perintah yang terdapat dalam Surah Al-Kausar adalah shalat dan ....", 
+    options: [{id:'A', text:'Puasa'}, {id:'B', text:'Berkurban'}, {id:'C', text:'Zakat'}, {id:'D', text:'Haji'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 9, 
+    text: "Surah Al-Kausar adalah urutan surah ke-.... dalam Al-Qur'an.", 
+    options: [{id:'A', text:'107'}, {id:'B', text:'108'}, {id:'C', text:'110'}, {id:'D', text:'114'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 10, 
+    text: "Orang yang membenci Nabi Muhammad saw. akan ....", 
+    options: [{id:'A', text:'Beruntung'}, {id:'B', text:'Terputus rahmat-Nya'}, {id:'C', text:'Bahagia'}, {id:'D', text:'Mulia'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 11, 
+    text: "Lanjutan ayat: 'Inna a'tainakal ....'", 
+    options: [{id:'A', text:'kautsar'}, {id:'B', text:'abtar'}, {id:'C', text:'wanhar'}, {id:'D', text:'fath'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 12, 
+    text: "Membaca Surah Al-Falaq sebaiknya dilakukan saat ....", 
+    options: [{id:'A', text:'Bermain saja'}, {id:'B', text:'Sebelum tidur dan setelah shalat'}, {id:'C', text:'Sedang marah'}, {id:'D', text:'Sedang makan'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 13, 
+    text: "Kita hanya boleh memohon perlindungan kepada ....", 
+    options: [{id:'A', text:'Malaikat'}, {id:'B', text:'Nabi'}, {id:'C', text:'Allah swt.'}, {id:'D', text:'Kuburan'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 14, 
+    text: "Ayat kedua Surah Al-Kausar berbunyi 'Fashalli lirabbika ....'", 
+    options: [{id:'A', text:'Wal-fath'}, {id:'B', text:'Wanhar'}, {id:'C', text:'Abtar'}, {id:'D', text:'Huwal abtar'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 15, 
+    text: "Surah Al-Falaq dan An-Nas disebut juga Al-Mu'awwidzatain, yang artinya ....", 
+    options: [{id:'A', text:'Dua surah pelindung'}, {id:'B', text:'Dua surah pembuka'}, {id:'C', text:'Dua surah pendek'}, {id:'D', text:'Dua surah kembar'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 16, 
+    text: "Malaikat diciptakan oleh Allah dari ....", 
+    options: [{id:'A', text:'Cahaya (Nur)'}, {id:'B', text:'Api (Nar)'}, {id:'C', text:'Tanah'}, {id:'D', text:'Air'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 17, 
+    text: "Beriman kepada malaikat termasuk rukun iman ke-....", 
+    options: [{id:'A', text:'1'}, {id:'B', text:'2'}, {id:'C', text:'3'}, {id:'D', text:'4'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 18, 
+    text: "Sifat utama malaikat adalah ....", 
+    options: [{id:'A', text:'Suka makan'}, {id:'B', text:'Selalu taat kepada Allah'}, {id:'C', text:'Pernah berbuat dosa'}, {id:'D', text:'Suka tidur'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 19, 
+    text: "Malaikat adalah makhluk .... yang tidak terlihat oleh mata manusia.", 
+    options: [{id:'A', text:'Nyata'}, {id:'B', text:'Gaib'}, {id:'C', text:'Palsu'}, {id:'D', text:'Langka'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 20, 
+    text: "Jumlah malaikat yang wajib kita ketahui ada ....", 
+    options: [{id:'A', text:'5'}, {id:'B', text:'10'}, {id:'C', text:'25'}, {id:'D', text:'99'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 21, 
+    text: "Malaikat tidak memiliki jenis kelamin, artinya malaikat ....", 
+    options: [{id:'A', text:'Laki-laki'}, {id:'B', text:'Perempuan'}, {id:'C', text:'Bukan laki-laki dan bukan perempuan'}, {id:'D', text:'Berubah-ubah'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 22, 
+    text: "Malaikat tidak pernah merasa lelah untuk .... Allah.", 
+    options: [{id:'A', text:'Menyembah'}, {id:'B', text:'Melawan'}, {id:'C', text:'Menjauhi'}, {id:'D', text:'Melupakan'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 23, 
+    text: "Berbeda dengan manusia, malaikat tidak memiliki ....", 
+    options: [{id:'A', text:'Akal'}, {id:'B', text:'Nafsu'}, {id:'C', text:'Tugas'}, {id:'D', text:'Nama'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 24, 
+    text: "Hukum beriman kepada malaikat bagi setiap muslim adalah ....", 
+    options: [{id:'A', text:'Wajib'}, {id:'B', text:'Sunnah'}, {id:'C', text:'Mubah'}, {id:'D', text:'Makruh'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 25, 
+    text: "Malaikat selalu menjalankan perintah Allah dan tidak pernah ....", 
+    options: [{id:'A', text:'Mengantuk'}, {id:'B', text:'Lupa'}, {id:'C', text:'Membantah'}, {id:'D', text:'Diam'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 26, 
+    text: "Malaikat yang bertugas menyampaikan wahyu adalah ....", 
+    options: [{id:'A', text:'Jibril'}, {id:'B', text:'Mikail'}, {id:'C', text:'Israfil'}, {id:'D', text:'Izrail'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 27, 
+    text: "Malaikat Mikail bertugas untuk ....", 
+    options: [{id:'A', text:'Menjaga surga'}, {id:'B', text:'Membagikan rezeki dan hujan'}, {id:'C', text:'Mencabut nyawa'}, {id:'D', text:'Meniup sangkakala'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 28, 
+    text: "Malaikat yang bertugas meniup sangkakala pada hari kiamat adalah ....", 
+    options: [{id:'A', text:'Izrail'}, {id:'B', text:'Israfil'}, {id:'C', text:'Munkar'}, {id:'D', text:'Nakir'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 29, 
+    text: "Malaikat Izrail memiliki tugas mencabut ....", 
+    options: [{id:'A', text:'Rumput'}, {id:'B', text:'Nyawa'}, {id:'C', text:'Pohon'}, {id:'D', text:'Gigi'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 30, 
+    text: "Tugas Malaikat Munkar dan Nakir adalah ....", 
+    options: [{id:'A', text:'Menanya di alam kubur'}, {id:'B', text:'Menjaga pintu surga'}, {id:'C', text:'Menyampaikan wahyu'}, {id:'D', text:'Mencatat amal'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 31, 
+    text: "Amal baik manusia selama di dunia dicatat oleh Malaikat ....", 
+    options: [{id:'A', text:'Raqib'}, {id:'B', text:'Atid'}, {id:'C', text:'Malik'}, {id:'D', text:'Ridwan'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 32, 
+    text: "Malaikat yang bertugas mencatat amal buruk adalah ....", 
+    options: [{id:'A', text:'Raqib'}, {id:'B', text:'Atid'}, {id:'C', text:'Nakir'}, {id:'D', text:'Munkar'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 33, 
+    text: "Malaikat Ridwan adalah penjaga ....", 
+    options: [{id:'A', text:'Neraka'}, {id:'B', text:'Surga'}, {id:'C', text:'Pintu langit'}, {id:'D', text:'Bumi'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 34, 
+    text: "Malaikat yang memimpin penjaga neraka adalah ....", 
+    options: [{id:'A', text:'Ridwan'}, {id:'B', text:'Malik'}, {id:'C', text:'Jibril'}, {id:'D', text:'Mikail'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 35, 
+    text: "Rezeki yang kita terima adalah izin Allah melalui Malaikat ....", 
+    options: [{id:'A', text:'Jibril'}, {id:'B', text:'Mikail'}, {id:'C', text:'Israfil'}, {id:'D', text:'Atid'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 36, 
+    text: "Malaikat yang mendatangi Nabi Muhammad di Gua Hira adalah ....", 
+    options: [{id:'A', text:'Jibril'}, {id:'B', text:'Mikail'}, {id:'C', text:'Israfil'}, {id:'D', text:'Malik'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 37, 
+    text: "Di alam kubur, manusia akan bertemu dengan Malaikat ....", 
+    options: [{id:'A', text:'Malik dan Ridwan'}, {id:'B', text:'Munkar dan Nakir'}, {id:'C', text:'Raqib dan Atid'}, {id:'D', text:'Jibril dan Mikail'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 38, 
+    text: "Malaikat yang menjaga neraka dan bersikap sangat tegas adalah ....", 
+    options: [{id:'A', text:'Malik'}, {id:'B', text:'Ridwan'}, {id:'C', text:'Jibril'}, {id:'D', text:'Nakir'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 39, 
+    text: "Malaikat Israfil akan meniup sangkakala sebanyak .... kali.", 
+    options: [{id:'A', text:'1'}, {id:'B', text:'2'}, {id:'C', text:'3'}, {id:'D', text:'4'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 40, 
+    text: "Nama lain dari Malaikat Jibril adalah ....", 
+    options: [{id:'A', text:'Malikul Maut'}, {id:'B', text:'Ruhul Qudus'}, {id:'C', text:'Dzulqarnain'}, {id:'D', text:'As-Siddiq'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 41, 
+    text: "Anak yang beriman kepada malaikat akan selalu bersikap ....", 
+    options: [{id:'A', text:'Jujur'}, {id:'B', text:'Sombong'}, {id:'C', text:'Bohong'}, {id:'D', text:'Pemalas'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 42, 
+    text: "Anak beriman tidak berani menyontek karena yakin ada malaikat .... yang mencatat.", 
+    options: [{id:'A', text:'Jibril'}, {id:'B', text:'Raqib dan Atid'}, {id:'C', text:'Mikail'}, {id:'D', text:'Ridwan'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 43, 
+    text: "Gemar bersedekah adalah ciri anak beriman karena yakin rezeki diatur melalui Malaikat ....", 
+    options: [{id:'A', text:'Jibril'}, {id:'B', text:'Mikail'}, {id:'C', text:'Malik'}, {id:'D', text:'Izrail'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 44, 
+    text: "Anak yang beriman menjaga lisan karena yakin diawasi Malaikat ....", 
+    options: [{id:'A', text:'Jibril'}, {id:'B', text:'Atid'}, {id:'C', text:'Ridwan'}, {id:'D', text:'Israfil'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 45, 
+    text: "Beriman kepada malaikat membuat hati kita menjadi ....", 
+    options: [{id:'A', text:'Tenang dan rendah hati'}, {id:'B', text:'Takut dan gelisah'}, {id:'C', text:'Marah'}, {id:'D', text:'Iri hati'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 46, 
+    text: "Melaksanakan shalat tepat waktu adalah ciri anak yang ....", 
+    options: [{id:'A', text:'Bertakwa'}, {id:'B', text:'Malas'}, {id:'C', text:'Suka bermain'}, {id:'D', text:'Lalai'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 47, 
+    text: "Meskipun sendirian, anak beriman tetap berbuat baik karena merasa ....", 
+    options: [{id:'A', text:'Hebat'}, {id:'B', text:'Pintar'}, {id:'C', text:'Selalu diawasi malaikat'}, {id:'D', text:'Ingin dipuji'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 48, 
+    text: "Hormat dan patuh kepada orang tua adalah contoh pengamalan iman kepada ....", 
+    options: [{id:'A', text:'Kitab Allah'}, {id:'B', text:'Malaikat Allah'}, {id:'C', text:'Hari kiamat'}, {id:'D', text:'Rasul Allah'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 49, 
+    text: "Berdoa memohon surga adalah bentuk keyakinan adanya Malaikat ....", 
+    options: [{id:'A', text:'Ridwan'}, {id:'B', text:'Malik'}, {id:'C', text:'Izrail'}, {id:'D', text:'Mikail'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 50, 
+    text: "Anak beriman menjauhi dosa karena takut kepada ....", 
+    options: [{id:'A', text:'Polisi'}, {id:'B', text:'Murka Allah swt.'}, {id:'C', text:'Teman'}, {id:'D', text:'Setan'}], 
+    correct: 'B' 
+  }
+    ];
+
+    let currentQuestionIndex = 0;
+    let userAnswers = {};
+    let userData = { name: '', absen: '' };
+    let startTime;
+    let timerInterval;
+
+    function startExam() {
+        userData.name = document.getElementById('name').value.trim();
+        userData.absen = document.getElementById('absen').value.trim();
+
+        if (!userData.name || !userData.absen) {
+            alert("Harap masukkan Nama dan No Absen!");
+            return;
+        }
+
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('exam-screen').classList.remove('hidden');
+        document.getElementById('total-questions').innerText = questions.length;
+        
+        startTime = new Date();
+        timerInterval = setInterval(updateTimer, 1000);
+        renderQuestion();
+    }
+
+    function updateTimer() {
+        const diff = Math.floor((new Date() - startTime) / 1000);
+        const m = Math.floor(diff / 60).toString().padStart(2, '0');
+        const s = (diff % 60).toString().padStart(2, '0');
+        document.getElementById('timer').innerText = `${m}:${s}`;
+    }
+
+    function renderQuestion() {
+        const q = questions[currentQuestionIndex];
+        document.getElementById('current-number').innerText = currentQuestionIndex + 1;
+        document.getElementById('question-text').innerText = q.text;
+        document.getElementById('progress-bar').style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        q.options.forEach(opt => {
+            const isSelected = userAnswers[currentQuestionIndex] === opt.id;
+            const div = document.createElement('div');
+            div.className = `option-item p-4 rounded-xl font-semibold flex items-center shadow-sm ${isSelected ? 'selected-option' : ''}`;
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-full flex items-center justify-center mr-4 ${isSelected ? 'bg-blue-600 text-white' : 'bg-gray-100 text-blue-600'}">
+                    ${opt.id}
+                </div>
+                <span>${opt.text}</span>
+            `;
+            div.onclick = () => { 
+                userAnswers[currentQuestionIndex] = opt.id; 
+                renderQuestion(); 
+            };
+            container.appendChild(div);
+        });
+
+        document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+        document.getElementById('prev-btn').style.opacity = currentQuestionIndex === 0 ? '0.5' : '1';
+        document.getElementById('next-btn').innerText = currentQuestionIndex === questions.length - 1 ? "Selesai" : "Selanjutnya";
+    }
+
+    function handleNext() {
+        if (currentQuestionIndex < questions.length - 1) {
+            currentQuestionIndex++;
+            renderQuestion();
+        } else {
+            document.getElementById('confirm-modal').style.display = 'flex';
+        }
+    }
+
+    function prevQuestion() {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            renderQuestion();
+        }
+    }
+
+    function hideConfirm() { 
+        document.getElementById('confirm-modal').style.display = 'none'; 
+    }
+
+    async function finishExam() {
+        hideConfirm();
+        clearInterval(timerInterval);
+        document.getElementById('loading-overlay').style.display = 'flex';
+
+        let scoreCount = 0;
+        questions.forEach((q, i) => { 
+            if (userAnswers[i] === q.correct) scoreCount++; 
+        });
+        const finalScore = Math.round((scoreCount / questions.length) * 100);
+
+        const payload = new URLSearchParams();
+        payload.append('timestamp', new Date().toLocaleString('id-ID'));
+        payload.append('nama', userData.name);
+        payload.append('absen', userData.absen);
+        payload.append('skor', finalScore);
+        payload.append('durasi', document.getElementById('timer').innerText);
+        payload.append('jawaban', JSON.stringify(userAnswers));
+
+        try {
+            await fetch(scriptURL, { 
+                method: 'POST', 
+                mode: 'no-cors', 
+                body: payload 
+            });
+            showResult(finalScore, scoreCount);
+        } catch (e) {
+            console.error("Gagal mengirim data:", e);
+            showResult(finalScore, scoreCount);
+        } finally {
+            document.getElementById('loading-overlay').style.display = 'none';
+        }
+    }
+
+    function showResult(score, correctCount) {
+        document.getElementById('exam-screen').innerHTML = `
+            <div class="flex flex-col items-center justify-center text-center h-full py-10">
+                <h1 class="text-3xl font-black mb-2 uppercase">Hasil Ujian</h1>
+                <p class="text-gray-600 mb-8">${userData.name} (Absen: ${userData.absen})</p>
+                <div class="text-8xl font-black text-blue-600 mb-8">${score}</div>
+                <div class="bg-white rounded-2xl p-6 w-full shadow-sm border space-y-2 mb-8">
+                    <div class="flex justify-between"><span>Benar:</span><span class="font-bold text-green-600">${correctCount}</span></div>
+                    <div class="flex justify-between"><span>Salah:</span><span class="font-bold text-red-500">${questions.length - correctCount}</span></div>
+                    <div class="flex justify-between"><span>Waktu:</span><span class="font-bold">${document.getElementById('timer').innerText}</span></div>
+                </div>
+                <button onclick="location.reload()" class="btn-nav w-full py-4 text-lg uppercase shadow-lg">Kembali ke Awal</button>
+            </div>
+        `;
+    }
+</script>
+</body>
+</html>
